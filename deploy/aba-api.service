@@ -1,0 +1,19 @@
+[Unit]
+Description=Aba Transport API (FastAPI)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=aba
+Group=aba
+WorkingDirectory=/srv/aba/app/backend
+EnvironmentFile=/srv/aba/aba.env
+ExecStart=/srv/aba/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2 --proxy-headers
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

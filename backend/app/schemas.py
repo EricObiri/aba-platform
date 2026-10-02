@@ -225,6 +225,7 @@ class RideRiderOut(ORM):
     full_name: str
     phone: str
     nhis_number: str
+    date_of_birth: datetime | None
     caregivers: list[CaregiverOut]
 
 

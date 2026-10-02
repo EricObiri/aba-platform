@@ -1,0 +1,28 @@
+# Amplify Hosting build for the monorepo: the admin web app lives in /web.
+version: 1
+applications:
+  - appRoot: web
+    backend:
+      phases:
+        build:
+          commands:
+            - npm ci
+            - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            # Cognito ids come from the Gen 2 backend just deployed
+            - export VITE_COGNITO_USER_POOL_ID=$(node -p "require('./amplify_outputs.json').auth.user_pool_id")
+            - export VITE_COGNITO_CLIENT_ID=$(node -p "require('./amplify_outputs.json').auth.user_pool_client_id")
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*

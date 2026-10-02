@@ -16,6 +16,15 @@ def _digits(s: str) -> str:
     return "".join(ch for ch in s if ch.isdigit())
 
 
+@router.get("", response_model=list[schemas.RiderOut])
+def list_riders(status: RiderStatus | None = None, db: Session = Depends(get_db),
+                user: StaffUser = Depends(current_staff)):
+    q = select(Rider).options(selectinload(Rider.caregivers)).where(region_filter(user, Rider.region_id))
+    if status:
+        q = q.where(Rider.status == status)
+    return db.scalars(q.order_by(Rider.last_name, Rider.first_name).limit(500)).all()
+
+
 @router.get("/lookup", response_model=list[schemas.RiderOut])
 def lookup(q: str = Query(min_length=3), db: Session = Depends(get_db), user: StaffUser = Depends(current_staff)):
     """Find riders by phone (rider's or a caregiver's), NHIS number, or name."""
