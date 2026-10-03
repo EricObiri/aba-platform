@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     # Auth: "dev" trusts the X-Dev-User header (local only); "cognito" verifies Cognito ID/access tokens.
     auth_mode: str = "dev"
-    cognito_region: str = "af-south-1"
+    cognito_region: str = "eu-west-2"
     cognito_user_pool_id: str = ""
     cognito_app_client_id: str = ""
 

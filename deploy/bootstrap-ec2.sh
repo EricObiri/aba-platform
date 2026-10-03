@@ -17,16 +17,16 @@ sudo -u postgres psql -c "CREATE USER aba WITH PASSWORD '${DB_PASS}';" || true
 sudo -u postgres psql -c "CREATE DATABASE aba OWNER aba;" || true
 
 # Deploy key for the private repo lives in /srv/aba/.ssh (add its .pub to the GitHub repo as a read-only deploy key)
-sudo -u aba mkdir -p /srv/aba/.ssh && sudo chmod 700 /srv/aba/.ssh
-sudo -u aba test -f /srv/aba/.ssh/id_ed25519 || sudo -u aba ssh-keygen -t ed25519 -N "" -f /srv/aba/.ssh/id_ed25519 -C aba-deploy
+sudo -u aba -H mkdir -p /srv/aba/.ssh && sudo chmod 700 /srv/aba/.ssh
+sudo -u aba -H test -f /srv/aba/.ssh/id_ed25519 || sudo -u aba -H ssh-keygen -t ed25519 -N "" -f /srv/aba/.ssh/id_ed25519 -C aba-deploy
 echo "Add this deploy key to the GitHub repo (Settings → Deploy keys, read-only):"
 sudo cat /srv/aba/.ssh/id_ed25519.pub
 read -rp "Press Enter once the deploy key is added… "
-sudo -u aba ssh-keyscan github.com | sudo -u aba tee -a /srv/aba/.ssh/known_hosts >/dev/null
+sudo -u aba -H ssh-keyscan github.com | sudo -u aba -H tee -a /srv/aba/.ssh/known_hosts >/dev/null
 
-sudo -u aba git clone "$REPO" /srv/aba/app
-sudo -u aba python3 -m venv /srv/aba/venv
-sudo -u aba /srv/aba/venv/bin/pip install -r /srv/aba/app/backend/requirements.txt
+sudo -u aba -H git clone "$REPO" /srv/aba/app
+sudo -u aba -H python3 -m venv /srv/aba/venv
+sudo -u aba -H /srv/aba/venv/bin/pip install -r /srv/aba/app/backend/requirements.txt
 
 sudo cp /srv/aba/app/deploy/aba.env.example /srv/aba/aba.env
 sudo sed -i "s#aba:CHANGE_ME@#aba:${DB_PASS}@#" /srv/aba/aba.env

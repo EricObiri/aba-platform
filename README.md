@@ -54,6 +54,8 @@ API docs are at http://localhost:8000/api/docs.
 
 ## Deploy (Pixel Media's AWS account first, then Aba's)
 
+**Step-by-step commands: [docs/SETUP.md](docs/SETUP.md).** Amplify Hosting isn't offered in Cape Town, so the web app and staff sign-in run in London (eu-west-2) while the API and database, which hold rider data, stay in af-south-1.
+
 The setup is the same in both accounts, so moving it to Aba's account means repeating these steps there.
 
 **Rider data rule:** while this runs in Pixel Media's account, load **sample data only**. Real riders, with NHIS numbers, dates of birth and mobility needs, are loaded only once the app runs in Aba's own AWS account.
