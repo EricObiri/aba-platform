@@ -31,8 +31,9 @@ h1 { font-size: 22px } h2 { font-size: 17px } h3 { font-size: 14px; font-family:
 /* Shell */
 .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100% }
 .side { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 20px 16px; gap: 4px; overflow-y: auto }
-.brand { font: 700 18px/1 var(--f-display); padding: 4px 14px 20px; display: flex; align-items: baseline; gap: 6px }
-.brand small { font: 500 11px var(--f-mono); color: var(--muted); letter-spacing: .04em }
+/* Full logo, prominent. It has a white background, so it sits on a white tile (visible as a tile in dark mode). */
+.brand { display: block; margin: 0 0 18px; padding: 10px 12px; background: #fff; border-radius: 12px; text-align: center }
+.brand img { display: block; width: 100%; max-width: 196px; height: auto; margin: 0 auto }
 .side a, .side .soon { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500 }
 .side a:hover { background: var(--surface-2); color: var(--ink) }
 .side a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
@@ -175,7 +176,6 @@ td.wrap { white-space: normal }
 .signin-card .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent) }
 .signin-card .hint { margin: -4px 0 0; font-size: 13px; color: var(--muted) }
 .linkish { justify-self: center; background: none; border: 0; padding: 4px; color: var(--accent); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer }
-.brand img { width: 26px; height: 26px; border-radius: 6px; align-self: center }
 
 @media (max-width: 1100px) {
   .dispatch { grid-template-columns: minmax(0, 1fr); height: auto }

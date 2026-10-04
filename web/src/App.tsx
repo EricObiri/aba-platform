@@ -31,7 +31,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
   return (
     <div className="shell">
       <nav className="side" aria-label="Main">
-        <div className="brand"><img src="/brand/aba-mark.png" alt="" />Aba <small>DISPATCH</small></div>
+        <div className="brand"><img src="/brand/aba-logo.png" alt="Aba Transport" /></div>
         <NavLink to="/" end>Dispatch {!!s?.unclaimed_alerts && <span className="count" title="Unclaimed rides needing attention">{s.unclaimed_alerts}</span>}</NavLink>
         <NavLink to="/book">Book a ride</NavLink>
         <NavLink to="/riders">Riders</NavLink>
