@@ -7,7 +7,7 @@
   --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --r: 8px; color-scheme: light;
+  --r: 8px; color-scheme: light; --main-bg: var(--bg); --brand-mustard: #d39a2c;
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg: #0e1412; --surface: #151d1a; --surface-2: #19221f; --ink: #e6ede9; --muted: #9aa9a2; --line: #2a3632;
@@ -29,19 +29,23 @@ h1 { font-size: 22px } h2 { font-size: 17px } h3 { font-size: 14px; font-family:
 .num { font-variant-numeric: tabular-nums }
 
 /* Shell */
-.shell { display: grid; grid-template-columns: 208px minmax(0, 1fr); height: 100% }
-.side { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 16px 10px; gap: 2px; overflow-y: auto }
-.brand { font: 700 18px/1 var(--f-display); padding: 4px 10px 18px; display: flex; align-items: baseline; gap: 6px }
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100% }
+.side { background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 20px 16px; gap: 4px; overflow-y: auto }
+.brand { font: 700 18px/1 var(--f-display); padding: 4px 14px 20px; display: flex; align-items: baseline; gap: 6px }
 .brand small { font: 500 11px var(--f-mono); color: var(--muted); letter-spacing: .04em }
-.side a, .side .soon { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500 }
+.side a, .side .soon { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500 }
 .side a:hover { background: var(--surface-2); color: var(--ink) }
 .side a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
 .side .soon { opacity: .55; cursor: default }
 .side .soon span { font: 500 10px var(--f-mono) }
 .side .count { font: 500 11px var(--f-mono); background: var(--warn-soft); color: var(--warn); border-radius: 999px; padding: 1px 7px }
-.side .me { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--line); display: grid; gap: 2px; font-size: 13px }
+.side .me { margin-top: auto; padding: 14px 14px 0; border-top: 1px solid var(--line); display: grid; gap: 2px; font-size: 13px }
 .side .me button { justify-self: start; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: 12px }
-.main { min-width: 0; overflow: auto; display: flex; flex-direction: column }
+.main { min-width: 0; overflow: auto; display: flex; flex-direction: column; background: var(--main-bg) }
+@media (prefers-color-scheme: light) {
+  /* Light baby blue with the brand's diagonal stripe (bg-10-1.png, tiled). */
+  .main { background: #e9f4fc url("/brand/bg-10-1.png") repeat }
+}
 .page { padding: 20px 24px 40px; display: grid; gap: 16px; align-content: start }
 .page-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap }
 
@@ -156,6 +160,7 @@ td.wrap { white-space: normal }
   color-scheme: light; color: var(--ink);
   width: min(420px, 100%); padding: 28px 28px 24px; display: grid; gap: 14px;
   background: #ffffff; border-radius: 15px;
+  border-top: 15px solid var(--brand-mustard); border-bottom: 15px solid var(--brand-mustard);
   box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
 }
 .signin-logo { width: 190px; max-width: 70%; height: auto; justify-self: center }
@@ -165,6 +170,9 @@ td.wrap { white-space: normal }
 .signin-card .input { background: #fff; color: var(--ink); border-color: var(--line) }
 .signin-card .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
 .signin-card .btn.primary:hover:not(:disabled) { background: #0f3249 }
+.signin-card .checks { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: -2px }
+.signin-card .check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); cursor: pointer }
+.signin-card .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent) }
 .signin-card .hint { margin: -4px 0 0; font-size: 13px; color: var(--muted) }
 .linkish { justify-self: center; background: none; border: 0; padding: 4px; color: var(--accent); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer }
 .brand img { width: 26px; height: 26px; border-radius: 6px; align-self: center }

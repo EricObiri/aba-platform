@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { api } from "./api";
 import {
-  AUTH_MODE, cognitoConfirm, cognitoSignIn, finishReset, friendlyAuthError, isSignedIn, logOut, sendResetCode, setDevUser,
+  AUTH_MODE, cognitoConfirm, cognitoSignIn, finishReset, friendlyAuthError, isSignedIn, keepSignedIn, logOut, sendResetCode, setDevUser, setKeepSignedIn,
   type SignInStep,
 } from "./auth";
 import { ROLE_LABEL } from "./format";
@@ -104,6 +104,12 @@ function CognitoForm({ onDone }: { onDone: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+  const [keep, setKeep] = useState(keepSignedIn);
+  const pwType = show ? "text" : "password";
+  const showBox = (
+    <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password</label>
+  );
 
   const go = (step: SignInStep) => {
     setPassword(""); setPassword2(""); setCode("");
@@ -123,8 +129,9 @@ function CognitoForm({ onDone }: { onDone: () => void }) {
       <h2>Choose your password</h2>
       <p className="muted">This is your first sign-in. Replace the temporary password from your invite email with your own. Use at least 12 characters, with upper and lower case letters and a number.</p>
       <input type="email" autoComplete="username" value={mail()} readOnly hidden />
-      <label className="field"><span>New password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus /></label>
-      <label className="field"><span>Repeat new password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password2} onChange={(e) => setPassword2(e.target.value)} required /></label>
+      <label className="field"><span>New password</span><input className="input" type={pwType} autoComplete="new-password" minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus /></label>
+      <label className="field"><span>Repeat new password</span><input className="input" type={pwType} autoComplete="new-password" minLength={12} value={password2} onChange={(e) => setPassword2(e.target.value)} required /></label>
+      {showBox}
       {messages}
       <button className="btn primary" disabled={busy}>{busy ? "Saving…" : "Save password and sign in"}</button>
     </form>
@@ -159,8 +166,9 @@ function CognitoForm({ onDone }: { onDone: () => void }) {
     })}>
       <h2>Set a new password</h2>
       <label className="field"><span>Code from the email</span><input className="input mono" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required autoFocus /></label>
-      <label className="field"><span>New password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-      <label className="field"><span>Repeat new password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password2} onChange={(e) => setPassword2(e.target.value)} required /></label>
+      <label className="field"><span>New password</span><input className="input" type={pwType} autoComplete="new-password" minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+      <label className="field"><span>Repeat new password</span><input className="input" type={pwType} autoComplete="new-password" minLength={12} value={password2} onChange={(e) => setPassword2(e.target.value)} required /></label>
+      {showBox}
       {messages}
       <button className="btn primary" disabled={busy}>{busy ? "Saving…" : "Change password"}</button>
       {back}
@@ -168,9 +176,13 @@ function CognitoForm({ onDone }: { onDone: () => void }) {
   );
 
   return (
-    <form className="section" onSubmit={run(async () => go(await cognitoSignIn(mail(), password)))}>
+    <form className="section" onSubmit={run(async () => { setKeepSignedIn(keep); go(await cognitoSignIn(mail(), password)); })}>
       <label className="field"><span>Work email</span><input id="email" className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-      <label className="field"><span>Password</span><input id="password" className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+      <label className="field"><span>Password</span><input id="password" className="input" type={pwType} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+      <div className="checks">
+        {showBox}
+        <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep me signed in</label>
+      </div>
       <p className="hint">First time? Use the temporary password from your invite email. You'll choose your own next.</p>
       {messages}
       <button className="btn primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>

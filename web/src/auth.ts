@@ -7,9 +7,12 @@ import { Amplify } from "aws-amplify";
 import {
   confirmResetPassword, confirmSignIn, fetchAuthSession, getCurrentUser, resetPassword, signIn, signOut,
 } from "aws-amplify/auth";
+import { cognitoUserPoolsTokenProvider } from "aws-amplify/auth/cognito";
+import { defaultStorage, sessionStorage } from "aws-amplify/utils";
 
 export const AUTH_MODE = (import.meta.env.VITE_AUTH_MODE ?? "dev") as "dev" | "cognito";
 const DEV_KEY = "aba.devUser";
+const KEEP_KEY = "aba.keepSignedIn";
 
 if (AUTH_MODE === "cognito") {
   Amplify.configure({
@@ -20,6 +23,17 @@ if (AUTH_MODE === "cognito") {
       },
     },
   });
+  // Tokens live in localStorage when "Keep me signed in" was ticked, otherwise in this tab's sessionStorage.
+  cognitoUserPoolsTokenProvider.setKeyValueStorage(keepSignedIn() ? defaultStorage : sessionStorage);
+}
+
+/** "Keep me signed in": stay signed in across browser restarts (until the refresh token expires, 30 days by default). */
+export function keepSignedIn(): boolean {
+  try { return localStorage.getItem(KEEP_KEY) !== "0"; } catch { return true; }
+}
+export function setKeepSignedIn(keep: boolean) {
+  try { localStorage.setItem(KEEP_KEY, keep ? "1" : "0"); } catch { /* ignore */ }
+  if (AUTH_MODE === "cognito") cognitoUserPoolsTokenProvider.setKeyValueStorage(keep ? defaultStorage : sessionStorage);
 }
 
 export function devUser(): string | null {
