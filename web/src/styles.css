@@ -46,6 +46,8 @@ h1 { font-size: 22px } h2 { font-size: 17px } h3 { font-size: 14px; font-family:
 @media (prefers-color-scheme: light) {
   /* Light baby blue with the brand's diagonal stripe (bg-10-1.png, tiled). */
   .main { background: #e9f4fc url("/brand/bg-10-1.png") repeat }
+  /* Keep the map's edge visible against the striped background. */
+  .mapwrap { border: 1px solid #ffffff }
 }
 .page { padding: 20px 24px 40px; display: grid; gap: 16px; align-content: start }
 .page-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap }
