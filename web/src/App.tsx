@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { api } from "./api";
-import { AUTH_MODE, cognitoSignIn, isSignedIn, logOut, setDevUser } from "./auth";
+import {
+  AUTH_MODE, cognitoConfirm, cognitoSignIn, finishReset, friendlyAuthError, isSignedIn, logOut, sendResetCode, setDevUser,
+  type SignInStep,
+} from "./auth";
 import { ROLE_LABEL } from "./format";
 import { useMe, useSummary } from "./hooks";
 import type { Staff } from "./types";
@@ -28,7 +31,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
   return (
     <div className="shell">
       <nav className="side" aria-label="Main">
-        <div className="brand">Aba <small>DISPATCH</small></div>
+        <div className="brand"><img src="/brand/aba-mark.png" alt="" />Aba <small>DISPATCH</small></div>
         <NavLink to="/" end>Dispatch {!!s?.unclaimed_alerts && <span className="count" title="Unclaimed rides needing attention">{s.unclaimed_alerts}</span>}</NavLink>
         <NavLink to="/book">Book a ride</NavLink>
         <NavLink to="/riders">Riders</NavLink>
@@ -62,11 +65,9 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
 function SignIn({ onDone, error }: { onDone: () => void; error?: string }) {
   return (
     <div className="signin">
-      <div className="card">
-        <div>
-          <h1>Aba Transport</h1>
-          <p className="muted" style={{ margin: "4px 0 0" }}>Dispatch and booking for staff</p>
-        </div>
+      <div className="signin-card">
+        <img className="signin-logo" src="/brand/aba-logo.png" alt="Aba Transport" />
+        <p className="signin-sub">Dispatch and booking for staff</p>
         {error && <div className="banner t-bad">{error}</div>}
         {AUTH_MODE === "dev" ? <DevPicker onDone={onDone} /> : <CognitoForm onDone={onDone} />}
       </div>
@@ -92,22 +93,88 @@ function DevPicker({ onDone }: { onDone: () => void }) {
   );
 }
 
+type Stage = "signIn" | "newPassword" | "totp" | "forgot" | "reset";
+
 function CognitoForm({ onDone }: { onDone: () => void }) {
+  const [stage, setStage] = useState<Stage>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
+  const [code, setCode] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const go = (step: SignInStep) => {
+    setPassword(""); setPassword2(""); setCode("");
+    if (step === "done") onDone(); else setStage(step);
+  };
+  const run = (fn: () => Promise<void>) => async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr(null); setNote(null);
+    try { await fn(); } catch (x) { setErr(friendlyAuthError(x)); } finally { setBusy(false); }
+  };
+  const mail = () => email.trim().toLowerCase();
+  const samePasswords = () => { if (password !== password2) throw new Error("The two passwords don't match."); };
+  const back = <button type="button" className="linkish" onClick={() => { setStage("signIn"); setErr(null); }}>Back to sign in</button>;
+  const messages = <>{note && <div className="banner t-good">{note}</div>}{err && <div className="banner t-bad">{err}</div>}</>;
+
+  if (stage === "newPassword") return (
+    <form className="section" onSubmit={run(async () => { samePasswords(); go(await cognitoConfirm(password)); })}>
+      <h2>Choose your password</h2>
+      <p className="muted">This is your first sign-in. Replace the temporary password from your invite email with your own. Use at least 12 characters, with upper and lower case letters and a number.</p>
+      <input type="email" autoComplete="username" value={mail()} readOnly hidden />
+      <label className="field"><span>New password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus /></label>
+      <label className="field"><span>Repeat new password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password2} onChange={(e) => setPassword2(e.target.value)} required /></label>
+      {messages}
+      <button className="btn primary" disabled={busy}>{busy ? "Saving…" : "Save password and sign in"}</button>
+    </form>
+  );
+
+  if (stage === "totp") return (
+    <form className="section" onSubmit={run(async () => go(await cognitoConfirm(code.trim())))}>
+      <h2>Authenticator code</h2>
+      <p className="muted">Enter the 6-digit code from your authenticator app.</p>
+      <label className="field"><span>Code</span><input className="input mono" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required autoFocus /></label>
+      {messages}
+      <button className="btn primary" disabled={busy}>{busy ? "Checking…" : "Sign in"}</button>
+      {back}
+    </form>
+  );
+
+  if (stage === "forgot") return (
+    <form className="section" onSubmit={run(async () => { await sendResetCode(mail()); setStage("reset"); setNote(`If ${mail()} has an account, a reset code is on its way.`); })}>
+      <h2>Reset your password</h2>
+      <p className="muted">We'll email you a code. If you haven't signed in yet, use the temporary password from your invite email instead. If it has expired, ask an admin to resend the invite.</p>
+      <label className="field"><span>Work email</span><input className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></label>
+      {messages}
+      <button className="btn primary" disabled={busy}>{busy ? "Sending…" : "Email me a code"}</button>
+      {back}
+    </form>
+  );
+
+  if (stage === "reset") return (
+    <form className="section" onSubmit={run(async () => {
+      samePasswords(); await finishReset(mail(), code.trim(), password);
+      setStage("signIn"); setPassword(""); setPassword2(""); setCode(""); setNote("Password changed. Sign in with your new password.");
+    })}>
+      <h2>Set a new password</h2>
+      <label className="field"><span>Code from the email</span><input className="input mono" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required autoFocus /></label>
+      <label className="field"><span>New password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+      <label className="field"><span>Repeat new password</span><input className="input" type="password" autoComplete="new-password" minLength={12} value={password2} onChange={(e) => setPassword2(e.target.value)} required /></label>
+      {messages}
+      <button className="btn primary" disabled={busy}>{busy ? "Saving…" : "Change password"}</button>
+      {back}
+    </form>
+  );
+
   return (
-    <form className="section" onSubmit={async (e) => {
-      e.preventDefault(); setBusy(true); setErr(null);
-      try { await cognitoSignIn(email.trim().toLowerCase(), password); onDone(); }
-      catch (x) { setErr(x instanceof Error ? x.message : "Sign-in failed. Check your email and password."); }
-      finally { setBusy(false); }
-    }}>
+    <form className="section" onSubmit={run(async () => go(await cognitoSignIn(mail(), password)))}>
       <label className="field"><span>Work email</span><input id="email" className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
       <label className="field"><span>Password</span><input id="password" className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-      {err && <div className="banner t-bad">{err}</div>}
+      <p className="hint">First time? Use the temporary password from your invite email. You'll choose your own next.</p>
+      {messages}
       <button className="btn primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+      <button type="button" className="linkish" onClick={() => { setStage("forgot"); setErr(null); setNote(null); }}>Forgot password?</button>
     </form>
   );
 }

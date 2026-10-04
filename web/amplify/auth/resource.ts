@@ -5,9 +5,13 @@ export const auth = defineAuth({
   loginWith: {
     email: {
       userInvitation: {
-        emailSubject: "Your Aba Transport dispatch account",
+        emailSubject: "Your Aba Transport staff account",
         emailBody: (user, code) =>
-          `You've been added to Aba Transport dispatch. Sign in with ${user()} and the temporary password ${code()}. You'll choose your own password on first sign-in.`,
+          `<p>You've been added to the Aba Transport staff system.</p>` +
+          `<p>Sign in at <a href="https://admin.abatransport.app">https://admin.abatransport.app</a> with:</p>` +
+          `<p>Email: <b>${user()}</b><br>Temporary password: <b>${code()}</b></p>` +
+          `<p>You'll choose your own password right after signing in. The temporary password expires in 7 days; ` +
+          `if it does, ask your administrator to resend the invite.</p>`,
       },
     },
   },

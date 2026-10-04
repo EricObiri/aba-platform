@@ -144,8 +144,30 @@ td.wrap { white-space: normal }
 .quote { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface-2); border-radius: 6px }
 .quote b { font: 700 18px var(--f-display) }
 
-.signin { min-height: 100%; display: grid; place-items: center; padding: 24px }
-.signin .card { width: min(420px, 100%); padding: 24px; display: grid; gap: 14px }
+/* Sign-in: brand background with a white card. The card keeps light colours even in dark mode. */
+.signin {
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
+  background: #0d0d0d url("/brand/signin-bg.jpg") center / cover no-repeat;
+}
+.signin-card {
+  --surface: #ffffff; --surface-2: #f6f8fa; --ink: #14213a; --muted: #55606e; --line: #d6dde5;
+  --accent: #14415e; --accent-soft: #e3ecf3; --on-accent: #ffffff;
+  --good: #1a7a48; --good-soft: #e3f4ea; --bad: #b3261e; --bad-soft: #fbe7e5; --warn: #9a5c00; --warn-soft: #fbf0dc;
+  color-scheme: light; color: var(--ink);
+  width: min(420px, 100%); padding: 28px 28px 24px; display: grid; gap: 14px;
+  background: #ffffff; border-radius: 15px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+}
+.signin-logo { width: 190px; max-width: 70%; height: auto; justify-self: center }
+.signin-sub { margin: -4px 0 4px; text-align: center; color: var(--muted); font-size: 14px }
+.signin-card h2 { margin: 0 }
+.signin-card .muted { color: var(--muted); margin: 0 }
+.signin-card .input { background: #fff; color: var(--ink); border-color: var(--line) }
+.signin-card .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.signin-card .btn.primary:hover:not(:disabled) { background: #0f3249 }
+.signin-card .hint { margin: -4px 0 0; font-size: 13px; color: var(--muted) }
+.linkish { justify-self: center; background: none; border: 0; padding: 4px; color: var(--accent); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer }
+.brand img { width: 26px; height: 26px; border-radius: 6px; align-self: center }
 
 @media (max-width: 1100px) {
   .dispatch { grid-template-columns: minmax(0, 1fr); height: auto }
