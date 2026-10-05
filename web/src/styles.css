@@ -46,8 +46,6 @@ h1 { font-size: 22px } h2 { font-size: 17px } h3 { font-size: 14px; font-family:
 @media (prefers-color-scheme: light) {
   /* Light baby blue with the brand's diagonal stripe (bg-10-1.png, tiled). */
   .main { background: #e9f4fc url("/brand/bg-10-1.png") repeat }
-  /* Keep the map's edge visible against the striped background. */
-  .mapwrap { border: 5px solid #ffffff }
 }
 .page { padding: 20px 24px 40px; display: grid; gap: 16px; align-content: start }
 .page-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap }
@@ -99,6 +97,9 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .dispatch { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; min-height: 560px; height: calc(100vh - 170px) }
 .mapwrap { position: relative; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); min-height: 420px }
 .mapwrap .leaflet-container { height: 100%; width: 100%; font: inherit }
+/* Light mode: a 5px white frame keeps the map's edge visible against the striped background.
+   Must come after the .mapwrap rule above, or that rule's border wins. */
+@media (prefers-color-scheme: light) { .mapwrap { border: 5px solid #ffffff } }
 .legend { position: absolute; z-index: 500; left: 12px; bottom: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: grid; gap: 4px; font-size: 12px }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px }
 .queue { display: flex; flex-direction: column; min-height: 0 }
