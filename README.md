@@ -24,7 +24,16 @@ This repository holds the API (`backend/`), the staff web app (`web/`), and depl
 - **Drivers and vehicles.** In-person document approval, suspension, and a CSV export of shift hours for manual payroll.
 - **Sign-in.** Cognito via Amplify Gen 2 (invite-only staff pool, optional TOTP). There are seven roles, and regional staff only see their own region.
 
-Not built yet: the driver app, the rider app, billing, reports, HR and payroll, WhatsApp, and the vehicle tracker adapters. SMS currently goes to a log provider until Aba chooses a Ghana SMS gateway (`backend/app/services/notify.py`).
+**Rider app demo (slice 2, early).** A phone-sized booking app at `book.abatransport.app` (or `/ride` on any host):
+
+- Sign in with a phone number and a 6-digit SMS code. Outside production the code is also shown on screen, because SMS only goes to the log for now. A caregiver's number books for every rider they handle.
+- Where → When → Needs → Review → Request. Then it shows "Finding the nearest van", the driver, van and plate, the ETA, the pickup code, and "has arrived".
+- **Demo auto-dispatch** (Settings → Rider app demo; staging only, refused in production): rider requests are confirmed and given to the nearest suitable on-shift driver at once, "Now" rides are allowed, and the simulated van drives to the pickup and marks itself arrived. With it off, requests wait in the Dispatch queue like phone bookings.
+- Sample numbers to sign in with: Ama Mensah `024 555 0142` (wheelchair), Adwoa Asante `026 555 0145` (caregiver, stretcher), Efua Boateng `027 555 0110` (walker).
+
+**NHIS verification.** Riders show whether staff have checked their NHIS card (Riders → Mark verified). A rider awaiting verification becomes active when verified; changing the number clears the check.
+
+Not built yet: the driver app, billing, reports, HR and payroll, WhatsApp, and the vehicle tracker adapters. SMS currently goes to a log provider until Aba chooses a Ghana SMS gateway (`backend/app/services/notify.py`).
 
 ## Run it locally
 
@@ -48,6 +57,7 @@ pytest                       # needs a database called aba_test owned by aba
 cd web
 npm install
 npm run dev                  # http://localhost:5173 — pick a sample staff member to sign in
+                             # http://localhost:5173/ride — the rider app
 ```
 
 API docs are at http://localhost:8000/api/docs.

@@ -269,3 +269,32 @@ ssh aba-api 'sudo bash /srv/aba/app/deploy/deploy.sh'   # API: pull → migrate 
 | Amplify build fails at `ampx pipeline-deploy` | Service role attached (Step 9/10) and CDK bootstrapped in eu-west-2 |
 | `git pull` asks for a password | The deploy key is missing or the remote is HTTPS; it must be `git@github.com:…` |
 | Certbot fails | `dig api.abatransport.app` must return the Elastic IP, and port 80 must be open |
+
+
+## Step 13 — Rider app demo on book.abatransport.app
+
+The rider app is part of the same Amplify build; it answers on any `book.` host. On the API server, add the new
+settings, then deploy (the deploy runs the new database migration):
+
+```bash
+ssh aba-api
+sudo -u aba nano /srv/aba/aba.env
+#   ABA_RIDER_TOKEN_SECRET=<64+ random characters: python3 -c "import secrets; print(secrets.token_urlsafe(64))">
+#   ABA_CORS_ORIGINS=...existing...,https://book.abatransport.app
+#   ABA_SIMULATE_FLEET=true        (staging demo: moves the sample vans)
+sudo bash /srv/aba/app/deploy/deploy.sh
+```
+
+Add the subdomain to the Amplify app (list **every** prefix; the call replaces the list) [Mac]:
+
+```bash
+aws amplify update-domain-association --app-id $APP_ID --domain-name abatransport.app \
+  --sub-domain-settings prefix=admin,branchName=main prefix=book,branchName=main
+```
+
+Then sign in to `admin.abatransport.app` as a super admin → **Settings → Rider app demo** → tick
+**Auto-dispatch rider requests**.
+
+**Expect:** `book.abatransport.app` shows "Book a ride to your care". Sign in with `024 555 0142` (the code is shown on
+screen on staging), pick a hospital, choose **Now**, and request: a wheelchair van is assigned within a few seconds
+and drives to the pickup on the map. The same booking appears in Dispatch.

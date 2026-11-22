@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     # Secret mixed into pickup-code hashes. Must be set to a long random value outside dev.
     code_pepper: str = "dev-only-pepper-change-me"
 
+    # Signs rider-app sessions. Must be set to a long random value outside dev.
+    rider_token_secret: str = "dev-only-rider-secret-change-me"
+    rider_session_days: int = 30
+
     # Google Routes API key. Without it, distances are estimated from straight-line distance.
     google_maps_api_key: str = ""
 

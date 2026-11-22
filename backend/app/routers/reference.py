@@ -8,6 +8,7 @@ from .. import schemas
 from ..auth import CAN_PRICE, CAN_SETTINGS, READ_ALL, current_staff, region_filter, require
 from ..db import get_db
 from ..models import Facility, MobilityOption, RateCard, Region, StaffUser
+from ..config import get_settings as get_app_settings
 from ..services.settings import all_settings, set_setting
 
 router = APIRouter(tags=["reference"])
@@ -91,6 +92,8 @@ def get_settings_(db: Session = Depends(get_db), user: StaffUser = Depends(curre
 @router.put("/settings/{key}")
 def put_setting(key: str, value: Any = Body(..., embed=True), db: Session = Depends(get_db),
                 user: StaffUser = Depends(require(CAN_SETTINGS))) -> dict[str, Any]:
+    if key == "demo_auto_dispatch" and value and get_app_settings().env == "production":
+        raise HTTPException(400, "Demo auto-dispatch can't be turned on in production")
     try:
         set_setting(db, key, value)
     except KeyError:

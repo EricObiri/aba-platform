@@ -26,6 +26,7 @@ export default function Settings() {
     <div className="page">
       <div className="page-head"><div><h1>Settings</h1>
         <p className="muted" style={{ margin: "2px 0 0" }}>{edit ? "Changes apply to new bookings straight away." : "Only a super admin can change these."}</p></div></div>
+      <RiderDemo edit={edit} />
       <Rules edit={edit} />
       <RateCards edit={can("price")} />
       <Options edit={edit} />
@@ -168,6 +169,37 @@ function Options({ edit }: { edit: boolean }) {
         </form>
       )}
       <ErrorBanner error={add.error || toggle.error} />
+    </div>
+  );
+}
+
+/** Staging only: makes rider-app requests confirm and dispatch themselves, for walkthroughs. */
+function RiderDemo({ edit }: { edit: boolean }) {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["settings"], queryFn: () => api.get<Record<string, number | string | boolean>>("/settings") });
+  const save = useMutation({
+    mutationFn: (on: boolean) => api.put("/settings/demo_auto_dispatch", { value: on }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["settings"] }),
+  });
+  if (!data) return null;
+  const on = !!data.demo_auto_dispatch;
+  return (
+    <div className="card card-pad section">
+      <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+        <div>
+          <h2>Rider app demo</h2>
+          <p className="muted" style={{ margin: "4px 0 0", maxWidth: 640 }}>
+            {on
+              ? "On: rider-app requests are confirmed and given to the nearest suitable driver straight away, and riders can ask for a ride now. Turn this off before real riders use the app."
+              : "Off: rider-app requests wait in the Dispatch queue for staff to confirm, like phone bookings."}
+          </p>
+        </div>
+        <label className="check" style={{ fontWeight: 600 }}>
+          <input id="set-demo" type="checkbox" checked={on} disabled={!edit || save.isPending} onChange={(e) => save.mutate(e.target.checked)} />
+          Auto-dispatch rider requests
+        </label>
+      </div>
+      <ErrorBanner error={save.error} />
     </div>
   );
 }

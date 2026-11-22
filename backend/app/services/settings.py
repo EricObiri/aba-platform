@@ -26,6 +26,9 @@ DEFAULTS: dict[str, Any] = {
     "pickup_code_max_attempts": 5,
     # Distance estimate used when no Google key is configured.
     "road_factor": 1.35,
+    # DEMO ONLY (staging): rider-app "Now" rides skip the lead-time and hours rules, and every rider-app
+    # request is confirmed and given to the nearest suitable on-shift driver at once. Leave off in production.
+    "demo_auto_dispatch": False,
     "avg_speed_kmh": 24,
 }
 

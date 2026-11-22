@@ -137,6 +137,7 @@ class RiderOut(ORM):
     weight_kg: int | None
     notes: str | None
     status: RiderStatus
+    nhis_verified_at: datetime | None = None
     caregivers: list[CaregiverOut]
 
 

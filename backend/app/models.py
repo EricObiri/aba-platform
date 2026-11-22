@@ -201,6 +201,9 @@ class Rider(Base, Timestamped):
     status: Mapped[RiderStatus] = mapped_column(
         _enum(RiderStatus, "rider_status"), default=RiderStatus.active
     )
+    # NHIS card checked by staff (card seen, or confirmed with NHIA). Unverified riders can still be booked.
+    nhis_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    nhis_verified_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("staff_users.id"))
     caregivers: Mapped[list["Caregiver"]] = relationship(back_populates="rider", cascade="all, delete-orphan")
 
     @property
@@ -400,6 +403,19 @@ class LocationPoint(Base):
     speed_kmh: Mapped[float | None] = mapped_column(Float)
     heading: Mapped[float | None] = mapped_column(Float)
     ignition: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class RiderLoginCode(Base):
+    """One-time sign-in codes for the rider app, texted to the rider's or caregiver's phone. Stored hashed."""
+
+    __tablename__ = "rider_login_codes"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uid)
+    phone: Mapped[str] = mapped_column(String(20), index=True)  # digits as typed by the rider
+    code_hash: Mapped[str] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class RefCounter(Base):

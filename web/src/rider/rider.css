@@ -1,0 +1,171 @@
+/* Aba Transport rider app. Map behind, one sheet in front; large type and targets for older riders.
+   Colours and type match abatransport.com: navy, sky blue, mustard for the booking action. */
+:root {
+  --navy: #14415e; --navy-deep: #0e3049; --sky: #6bb8e6; --sky-tint: #eaf5fc; --mustard: #d39a2c;
+  --ink: #10202b; --muted: #4c5e6c; --line: #d3e0e9; --paper: #ffffff; --bad: #a8261d; --bad-tint: #fbeae8;
+  --warn-tint: #fdf3e0; --good: #17704a;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-head: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+html, body, #root { height: 100%; margin: 0 }
+body { background: var(--navy-deep); color: var(--ink); font: 400 17px/1.45 var(--f-body); -webkit-font-smoothing: antialiased }
+button, input, select { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px }
+a { color: var(--navy) }
+h1, h2 { font-family: var(--f-head); font-weight: 700; line-height: 1.05; margin: 0; letter-spacing: 0 }
+.r-muted { color: var(--muted) }
+.r-small { font-size: 14px }
+.r-bad { color: var(--bad) }
+
+/* Buttons */
+.r-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; padding: 0 20px;
+  border-radius: 14px; border: 2px solid var(--navy); background: var(--paper); color: var(--navy); font-weight: 700; font-size: 18px;
+  cursor: pointer; text-decoration: none }
+.r-btn:disabled { opacity: .45; cursor: not-allowed }
+.r-btn-main { background: var(--navy); color: #fff }
+.r-btn-book { background: var(--mustard); border-color: var(--mustard); color: var(--navy-deep); font-size: 20px }
+.r-btn-book:not(:disabled):active, .r-btn-main:not(:disabled):active { transform: translateY(1px) }
+.r-btn-quiet { border-color: var(--line); color: var(--navy) }
+.r-btn-danger { background: var(--bad); border-color: var(--bad); color: #fff }
+.r-link { background: none; border: 0; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; padding: 10px; cursor: pointer; font-weight: 700 }
+.r-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--paper); color: var(--navy); font-size: 15px; font-weight: 700; cursor: pointer }
+.r-chip.on { background: var(--navy); border-color: var(--navy); color: #fff }
+.r-chip-static { cursor: default; font-variant-numeric: tabular-nums }
+.r-chips { display: flex; flex-wrap: wrap; gap: 8px }
+
+/* Fields */
+.r-field { display: grid; gap: 6px; font-weight: 700; font-size: 15px }
+.r-input { width: 100%; min-height: 54px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #b8cad6; background: var(--paper); font-size: 18px }
+.r-input:focus { border-color: var(--navy); outline: none; box-shadow: 0 0 0 3px rgb(107 184 230 / .45) }
+select.r-input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--navy) 50%), linear-gradient(135deg, var(--navy) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px }
+.r-check { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 700; cursor: pointer }
+.r-check input { width: 24px; height: 24px; accent-color: var(--navy) }
+
+.r-note { padding: 12px 14px; border-radius: 12px; font-size: 15px }
+.r-note ul { margin: 6px 0 0; padding-left: 20px }
+.r-note-bad { background: var(--bad-tint); color: var(--bad) }
+.r-note-warn { background: var(--warn-tint); color: #7a4c00 }
+
+/* Sign in */
+.r-signin { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 28px 16px 36px;
+  background: radial-gradient(120% 70% at 50% 0%, var(--navy) 0%, var(--navy-deep) 70%) }
+.r-signin-top { background: #fff; border-radius: 20px; padding: 10px 16px }
+.r-logo { display: block; width: 150px; height: auto }
+.r-signin-card { width: min(440px, 100%); background: var(--paper); border-radius: 22px; padding: 26px 22px; display: grid; gap: 16px;
+  border-top: 6px solid var(--mustard) }
+.r-signin-card h1 { font-size: 34px; color: var(--navy-deep) }
+.r-signin-card p { margin: -6px 0 0 }
+.r-code-input { font-size: 30px; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums }
+.r-demo { background: var(--sky-tint); border: 1.5px dashed var(--sky); border-radius: 12px; padding: 12px 14px; font-size: 15px }
+.r-demo strong { font-size: 20px; letter-spacing: .12em; font-variant-numeric: tabular-nums }
+.r-foot { color: #cfe3f1; font-size: 15px; text-align: center; max-width: 440px; margin: 0 }
+.r-foot a { color: #fff; font-weight: 700 }
+
+/* Map screen */
+.r-screen { position: relative; height: 100%; overflow: hidden; background: var(--sky-tint) }
+.r-map { position: absolute; inset: 0; z-index: 0 }
+.r-map .leaflet-container { background: #e4eef4; font-family: var(--f-body) }
+.r-top { position: absolute; z-index: 500; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) 16px 0; pointer-events: none }
+.r-top > * { pointer-events: auto; box-shadow: 0 2px 10px rgb(14 48 73 / .18) }
+.r-mark { width: 52px; height: 52px; border-radius: 50%; background: #fff; padding: 6px; object-fit: contain }
+.r-round { width: 52px; height: 52px; border-radius: 50%; border: 0; background: #fff; color: var(--navy); display: grid; place-items: center; cursor: pointer }
+
+.r-sheet { position: absolute; z-index: 600; left: 0; right: 0; bottom: 0; max-height: 78%; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); border-radius: 24px 24px 0 0; padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  display: grid; gap: 14px; box-shadow: 0 -6px 28px rgb(14 48 73 / .22) }
+@media (min-width: 640px) {
+  .r-sheet { left: 24px; right: auto; bottom: 24px; width: 440px; border-radius: 24px; max-height: calc(100% - 110px) }
+}
+.r-progress { display: flex; gap: 6px; justify-content: center; padding: 2px 0 2px }
+.r-progress span { width: 28px; height: 5px; border-radius: 3px; background: var(--line) }
+.r-progress span.on { background: var(--navy) }
+.r-h { font-size: 28px; color: var(--navy-deep) }
+.r-h-big { font-size: 34px }
+.r-sub { font-weight: 700; font-size: 15px }
+.r-sub-line { margin: -6px 0 0 }
+
+/* Where */
+.r-who { display: flex; gap: 6px; background: var(--sky-tint); padding: 4px; border-radius: 14px }
+.r-who-opt { flex: 1; min-height: 46px; border: 0; border-radius: 10px; background: transparent; color: var(--navy); font-weight: 700; cursor: pointer }
+.r-who-opt.on { background: var(--paper); box-shadow: 0 1px 4px rgb(14 48 73 / .2) }
+.r-route { display: grid; gap: 10px }
+.r-route-row { display: flex; gap: 12px; align-items: flex-start }
+.r-route-text { display: grid; min-width: 0 }
+.r-route-label { font-size: 14px; color: var(--muted) }
+.r-route-text strong { font-size: 17px; overflow-wrap: anywhere }
+.r-dot { flex: none; width: 16px; height: 16px; margin-top: 4px; border-radius: 50%; border: 4px solid var(--mustard); background: #fff }
+.r-pickup-alts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-left: 28px }
+.r-places { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow-y: auto }
+.r-place { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; min-height: 60px;
+  border: 2px solid transparent; border-radius: 12px; background: none; color: var(--navy); cursor: pointer }
+.r-place > span { display: grid; color: var(--ink) }
+.r-place .r-muted { font-size: 14px }
+.r-place.on { border-color: var(--navy); background: var(--sky-tint) }
+
+/* When */
+.r-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.r-choice, .r-kind { display: grid; gap: 2px; text-align: left; padding: 14px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--paper); cursor: pointer; color: var(--ink) }
+.r-choice strong, .r-kind strong { font-size: 19px; color: var(--navy-deep) }
+.r-choice .r-muted, .r-kind .r-muted { font-size: 14px; line-height: 1.3 }
+.r-choice.on, .r-kind.on { border-color: var(--navy); background: var(--sky-tint); box-shadow: inset 0 0 0 1px var(--navy) }
+.r-days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.r-day { flex: none; display: grid; justify-items: center; min-width: 78px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line);
+  background: var(--paper); cursor: pointer; color: var(--muted); font-size: 14px }
+.r-day strong { color: var(--navy-deep); font-size: 17px }
+.r-day.on { border-color: var(--navy); background: var(--navy); color: #d4e8f6 }
+.r-day.on strong { color: #fff }
+
+/* Needs */
+.r-kinds { display: grid; gap: 8px }
+.r-kind { grid-template-columns: 34px 1fr; align-items: center; gap: 12px; color: var(--navy) }
+.r-kind > span { display: grid }
+
+/* Review */
+.r-review { margin: 0; display: grid; border-top: 1px solid var(--line) }
+.r-row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.r-row dt { color: var(--muted); font-size: 15px }
+.r-row dd { margin: 0; font-weight: 700; overflow-wrap: anywhere }
+.r-free { background: var(--sky-tint); border-radius: 12px; padding: 12px 14px; font-size: 15px }
+
+/* Finding */
+.r-searching { height: 6px; border-radius: 3px; background: var(--sky-tint); overflow: hidden }
+.r-searching span { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--sky); animation: r-sweep 1.3s ease-in-out infinite }
+@keyframes r-sweep { 0% { transform: translateX(-100%) } 100% { transform: translateX(250%) } }
+
+/* Tracking: the one loud moment. Big arrival time, the plate as it looks on the van, the code. */
+.r-eta { color: var(--navy); background: linear-gradient(transparent 62%, rgb(211 154 44 / .45) 62%); padding: 0 2px }
+.r-vehicle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sky-tint) }
+.r-vehicle-text { display: grid; min-width: 0 }
+.r-vehicle-text strong { font-size: 19px }
+.r-vehicle-text .r-muted { font-size: 15px }
+.r-plate { flex: none; font: 700 22px/1 var(--f-head); letter-spacing: .04em; color: #111; background: #fff; border: 2.5px solid #111; border-radius: 6px;
+  padding: 7px 10px 6px; font-variant-numeric: tabular-nums; white-space: nowrap }
+.r-code { display: grid; justify-items: center; gap: 2px; padding: 14px; border-radius: 14px; border: 2px dashed var(--navy); text-align: center }
+.r-code > span:first-child { font-weight: 700; color: var(--navy) }
+.r-code strong { font: 700 48px/1 var(--f-head); letter-spacing: .08em; color: var(--navy-deep); font-variant-numeric: tabular-nums }
+.r-actions { display: grid; gap: 10px }
+.r-confirm { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px }
+.r-confirm p { margin: 0; font-weight: 700 }
+.r-full-msg { min-height: 100%; display: grid; place-content: center; gap: 14px; padding: 24px 16px; background: var(--paper); text-align: center }
+
+/* Map markers */
+.pin { position: relative; width: 30px; height: 40px }
+.pin::before { content: ""; position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--navy); box-shadow: 0 2px 6px rgb(0 0 0 / .35) }
+.pin span { position: absolute; left: 9px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: #fff }
+.pin-pickup::before { background: var(--mustard) }
+.pin-pickup span { background: var(--navy-deep) }
+.pin-pickup.searching::after { content: ""; position: absolute; left: -25px; top: -25px; width: 80px; height: 80px; border-radius: 50%;
+  border: 3px solid var(--sky); animation: r-ping 1.6s ease-out infinite }
+@keyframes r-ping { 0% { transform: scale(.3); opacity: 1 } 100% { transform: scale(1.6); opacity: 0 } }
+.van-marker { width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center;
+  border: 3px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .4); transition: transform .2s }
+@media (prefers-reduced-motion: reduce) {
+  .r-searching span, .pin-pickup.searching::after { animation: none }
+}

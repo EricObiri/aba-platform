@@ -15,6 +15,8 @@ import Riders from "./pages/Riders";
 import Drivers from "./pages/Drivers";
 import Settings from "./pages/Settings";
 
+const HELP_URL = import.meta.env.VITE_HELP_URL || "https://training.abatransport.app";
+
 export default function App() {
   const [ready, setReady] = useState<boolean | null>(null);
   useEffect(() => { isSignedIn().then(setReady); }, []);
@@ -40,6 +42,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
         <div className="soon">Billing <span>PHASE 2</span></div>
         <div className="soon">Reports <span>PHASE 2</span></div>
         <div className="soon">HR & payroll <span>PHASE 3</span></div>
+        <a className="help" href={HELP_URL} target="_blank" rel="noopener noreferrer">Help & guides</a>
         {me && (
           <div className="me">
             <strong>{me.name}</strong>

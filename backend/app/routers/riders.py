@@ -8,6 +8,7 @@ from .. import schemas
 from ..auth import CAN_BOOK, check_region, current_staff, region_filter, require
 from ..db import get_db
 from ..models import Caregiver, Rider, RiderStatus, StaffUser
+from ..services.rides import utcnow
 
 router = APIRouter(prefix="/riders", tags=["riders"])
 
@@ -71,6 +72,8 @@ def update_rider(rider_id: UUID, body: schemas.RiderIn, db: Session = Depends(ge
     if rider is None:
         raise HTTPException(404, "Rider not found")
     check_region(user, rider.region_id)
+    if body.nhis_number != rider.nhis_number:
+        rider.nhis_verified_at = rider.nhis_verified_by = None  # a changed number must be checked again
     for k, v in body.model_dump(exclude={"caregivers"}).items():
         setattr(rider, k, v)
     rider.caregivers = [Caregiver(**c.model_dump()) for c in body.caregivers]
@@ -86,5 +89,23 @@ def set_status(rider_id: UUID, status: RiderStatus, db: Session = Depends(get_db
         raise HTTPException(404, "Rider not found")
     check_region(user, rider.region_id)
     rider.status = status
+    db.commit()
+    return rider
+
+
+@router.post("/{rider_id}/verify-nhis", response_model=schemas.RiderOut)
+def verify_nhis(rider_id: UUID, verified: bool = True, db: Session = Depends(get_db),
+                user: StaffUser = Depends(require(CAN_BOOK))):
+    """Record that staff have checked the rider's NHIS card. A rider awaiting verification becomes active."""
+    rider = db.get(Rider, rider_id)
+    if rider is None:
+        raise HTTPException(404, "Rider not found")
+    check_region(user, rider.region_id)
+    if verified:
+        rider.nhis_verified_at, rider.nhis_verified_by = utcnow(), user.id
+        if rider.status == RiderStatus.awaiting_verification:
+            rider.status = RiderStatus.active
+    else:
+        rider.nhis_verified_at = rider.nhis_verified_by = None
     db.commit()
     return rider

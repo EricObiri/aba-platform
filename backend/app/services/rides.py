@@ -164,6 +164,7 @@ def create_booking(
     notes_for_driver: str | None = None,
     booked_via: str = "phone",
     recurring: bool = False,
+    check_times: bool = True,
     now: datetime | None = None,
 ) -> list[Ride]:
     """Create the outbound ride and, if a return time is given, the return leg. Both start as Requested."""
@@ -173,7 +174,8 @@ def create_booking(
     options = mobility_options or []
     _validate_options(db, options)
     rules = BookingRules.from_settings(all_settings(db))
-    problems = check_pickup_time(outbound.pickup_at, now, rules, recurring=recurring)
+    # check_times=False is only used for demo on-demand rides from the rider app (see dispatch.py).
+    problems = check_pickup_time(outbound.pickup_at, now, rules, recurring=recurring) if check_times else []
     problems += check_companions(1 if companion_name else 0, rules)
     if return_pickup_at is not None:
         if return_pickup_at <= outbound.pickup_at:

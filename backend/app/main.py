@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .routers import fleet, reference, riders, rides
+from .routers import fleet, reference, rider_app, riders, rides
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -33,7 +33,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for r in (reference.router, riders.router, rides.router, fleet.router):
+for r in (reference.router, riders.router, rides.router, fleet.router, rider_app.router):
     app.include_router(r, prefix="/api")
 
 

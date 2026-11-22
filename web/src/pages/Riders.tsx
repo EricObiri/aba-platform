@@ -41,7 +41,7 @@ export default function Riders() {
                 <tr key={r.id}>
                   <td><strong>{r.full_name}</strong><div className="muted" style={{ fontSize: 12 }}>{r.home_digital_address ?? r.home_address}</div></td>
                   <td className="num">{ageFrom(r.date_of_birth) ?? "—"}</td>
-                  <td className="mono">{r.nhis_number}</td>
+                  <td><span className="mono">{r.nhis_number}</span><NhisCheck rider={r} edit={can("book")} /></td>
                   <td>{r.phone}</td>
                   <td>{cg ? <>{cg.name}{cg.handles_booking ? <span className="pill t-accent" style={{ marginLeft: 6 }}>Books</span> : null}</> : "—"}</td>
                   <td className="wrap">{r.standing_options.map(name).join(", ") || "—"}</td>
@@ -54,6 +54,27 @@ export default function Riders() {
         </table>
       </div>
       {params.get("new") && <NewRider onClose={() => setParams({})} />}
+    </div>
+  );
+}
+
+/** NHIS card status. Staff tick it once they've seen the card (or confirmed the number with NHIA). */
+function NhisCheck({ rider, edit }: { rider: Rider; edit: boolean }) {
+  const qc = useQueryClient();
+  const verify = useMutation({
+    mutationFn: (verified: boolean) => api.post<Rider>(`/riders/${rider.id}/verify-nhis?verified=${verified}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["riders"] }),
+  });
+  if (rider.nhis_verified_at) {
+    return (
+      <div className="nhis ok" title={`Checked ${new Date(rider.nhis_verified_at).toLocaleDateString("en-GB")}`}>
+        Verified{edit && <button className="linkish" disabled={verify.isPending} onClick={() => verify.mutate(false)}>Undo</button>}
+      </div>
+    );
+  }
+  return (
+    <div className="nhis">
+      Not verified{edit && <button className="btn small" disabled={verify.isPending} onClick={() => verify.mutate(true)}>Mark verified</button>}
     </div>
   );
 }

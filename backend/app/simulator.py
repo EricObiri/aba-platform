@@ -11,7 +11,12 @@ from sqlalchemy import select
 
 from .db import SessionLocal
 from .models import Driver, LocationPoint, LocationSource, Ride, RideStatus
+from .services import rides as svc
+from .services.dispatch import demo_on
 from .services.rides import utcnow
+
+TICK_S = 5.0
+STEP_KM = 0.06  # per tick: about 43 km/h
 
 log = logging.getLogger("aba.simulator")
 ACCRA_CENTRE = (5.5800, -0.2050)
@@ -37,12 +42,17 @@ def tick() -> None:
             lat, lng = (last.lat, last.lng) if last else (
                 ACCRA_CENTRE[0] + random.uniform(-0.05, 0.05), ACCRA_CENTRE[1] + random.uniform(-0.06, 0.06))
             ride = db.scalars(select(Ride).where(
-                Ride.driver_id == d.id, Ride.status.in_([RideStatus.en_route, RideStatus.onboard])).limit(1)).first()
-            if ride is not None:
+                Ride.driver_id == d.id, Ride.status.in_([RideStatus.en_route, RideStatus.arrived, RideStatus.onboard])).limit(1)).first()
+            if ride is not None and ride.status == RideStatus.arrived:
+                heading, speed = (last.heading if last else 0) or 0, 0.0  # parked at the pickup, waiting
+            elif ride is not None:
                 target = (ride.pickup_lat, ride.pickup_lng) if ride.status == RideStatus.en_route else (
                     ride.dropoff_lat, ride.dropoff_lng)
-                lat, lng, heading = _step(lat, lng, *target, km=0.12)
-                speed = 28.0
+                lat, lng, heading = _step(lat, lng, *target, km=STEP_KM)
+                speed = STEP_KM / TICK_S * 3600
+                # Demo: the van reaching the pickup point marks itself arrived, as the driver app will.
+                if ride.status == RideStatus.en_route and (lat, lng) == target and demo_on(db):
+                    svc.mark_arrived(ride, svc.Actor("driver", d.id, d.full_name), lat, lng, now=now)
             else:
                 lat += random.uniform(-0.0006, 0.0006)
                 lng += random.uniform(-0.0006, 0.0006)
@@ -53,7 +63,7 @@ def tick() -> None:
         db.commit()
 
 
-async def run(interval: float = 5.0) -> None:
+async def run(interval: float = TICK_S) -> None:
     log.info("Fleet simulator running every %.0fs", interval)
     while True:
         try:

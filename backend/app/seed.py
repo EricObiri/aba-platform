@@ -9,13 +9,13 @@ import random
 import sys
 from datetime import datetime, time, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 
 from .config import get_settings
 from .db import SessionLocal
 from .models import (
     Caregiver, ContractType, Driver, DriverStatus, Facility, LocationPoint, LocationSource, Message,
-    MobilityOption, RateCard, RefCounter, Region, Ride, RideEvent, Rider, Shift, StaffRole, StaffUser, Vehicle,
+    MobilityOption, RateCard, RefCounter, Region, Ride, RideEvent, Rider, RiderLoginCode, Shift, StaffRole, StaffUser, Vehicle,
 )
 from .services import rides as svc
 from .services.booking_rules import ACCRA
@@ -57,9 +57,9 @@ VEHICLES = [
     ("GT 5128-23", "Toyota HiAce wheelchair van", "government", ["wheelchair"], 4),
     ("GR 2290-23", "Ford Transit wheelchair van", "government", ["wheelchair", "oxygen"], 4),
     ("GT 7710-24", "Mercedes Sprinter stretcher van", "government", ["stretcher", "oxygen", "wheelchair"], 2),
-    ("GE 1184-22", "Toyota Corolla", "government", [], 3),
-    ("GN 6633-23", "Toyota Corolla", "government", [], 3),
-    ("GW 3002-21", "Hyundai Elantra", "contractor", [], 3),
+    ("GE 1184-22", "Toyota HiAce passenger van", "government", [], 10),
+    ("GN 6633-23", "Toyota HiAce passenger van", "government", [], 10),
+    ("GW 3002-21", "Ford Transit passenger van", "contractor", [], 12),
     ("GS 9051-24", "Kia Carnival", "contractor", ["wheelchair"], 5),
 ]
 
@@ -107,7 +107,10 @@ def at(day_offset: int, hh: int, mm: int = 0) -> datetime:
 def reset(db) -> None:
     if get_settings().env == "production":
         raise SystemExit("Refusing to reset a production database")
-    for model in (LocationPoint, Shift, Message, RideEvent, Ride, Caregiver, Rider, Driver, Vehicle, RateCard,
+    # The fleet simulator may be writing location points while we wipe. Lock that table first so a
+    # point can't be inserted for a vehicle we're about to delete (foreign key error mid-reset).
+    db.execute(text("LOCK TABLE location_points IN EXCLUSIVE MODE"))
+    for model in (RiderLoginCode, LocationPoint, Shift, Message, RideEvent, Ride, Caregiver, Rider, Driver, Vehicle, RateCard,
                   Facility, MobilityOption, StaffUser, RefCounter, Region):
         db.execute(delete(model))
     db.commit()
@@ -161,7 +164,8 @@ def run(do_reset: bool = False) -> None:
             r = Rider(region_id=region.id, first_name=first, last_name=last, phone=phone.replace(" ", ""),
                       nhis_number=nhis, date_of_birth=datetime.fromisoformat(dob), home_address=addr,
                       home_digital_address=digital, home_lat=lat, home_lng=lng, standing_options=opts,
-                      weight_kg=78 if "stretcher" in opts else None)
+                      weight_kg=78 if "stretcher" in opts else None,
+                      nhis_verified_at=svc.utcnow() - timedelta(days=30) if len(riders) < 8 else None)
             if cg:
                 r.caregivers = [Caregiver(name=cg[0], phone=cg[1].replace(" ", ""), relationship_to_rider=cg[2],
                                           handles_booking=cg[3])]

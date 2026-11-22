@@ -16,7 +16,7 @@ export interface Rider {
   full_name: string; date_of_birth: string | null; gender: string | null; home_address: string;
   home_digital_address: string | null; home_lat: number; home_lng: number; standing_options: string[];
   weight_kg: number | null; notes: string | null; status: "active" | "inactive" | "awaiting_verification";
-  caregivers: Caregiver[];
+  nhis_verified_at: string | null; caregivers: Caregiver[];
 }
 
 export interface Vehicle {
