@@ -57,7 +57,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
         <img src="/brand/aba-logo.png" alt="Aba Transport" className="r-logo" />
         {!sent ? (
           <>
-            <img src="/brand/signin-van.jpg" alt="" className="r-signin-van" width={700} height={480} />
+            <img src="/brand/signin-van.jpg" alt="" className="r-signin-van" width={877} height={553} />
             <h1>Book a ride to your care</h1>
             <p className="r-signin-lead">Sign in with the phone number Aba Transport has for you.</p>
             <label className="r-field">
