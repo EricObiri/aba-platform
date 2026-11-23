@@ -53,26 +53,25 @@ function SignIn({ onDone }: { onDone: () => void }) {
   const submit = (e: FormEvent) => { e.preventDefault(); sent ? verify.mutate() : start.mutate(); };
   return (
     <div className="r-signin">
-      <div className="r-signin-top">
-        <img src="/brand/aba-logo.png" alt="Aba Transport" className="r-logo" />
-      </div>
       <form className="r-signin-card" onSubmit={submit}>
+        <img src="/brand/aba-logo.png" alt="Aba Transport" className="r-logo" />
         {!sent ? (
           <>
+            <img src="/brand/signin-van.jpg" alt="" className="r-signin-van" width={700} height={480} />
             <h1>Book a ride to your care</h1>
-            <p className="r-muted">Sign in with the phone number Aba Transport has for you, or for the person you book for.</p>
+            <p className="r-signin-lead">Sign in with the phone number Aba Transport has for you.</p>
             <label className="r-field">
               <span>Phone number</span>
               <input id="r-phone" className="r-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="024 555 0142"
                 value={phone} onChange={(e) => setPhone(e.target.value)} required minLength={9} autoFocus />
             </label>
             <Problem error={start.error} />
-            <button className="r-btn r-btn-book" disabled={start.isPending}>{start.isPending ? "Sending…" : "Text me a code"}</button>
+            <button className="r-btn r-btn-main" disabled={start.isPending}>{start.isPending ? "Sending…" : "Text me a code"}</button>
           </>
         ) : (
           <>
             <h1>Enter your code</h1>
-            <p className="r-muted">We sent a 6-digit code by SMS to {sent.sent_to}.</p>
+            <p className="r-signin-lead">We sent a 6-digit code by SMS to {sent.sent_to}.</p>
             {sent.demo_code && (
               <div className="r-demo">Test system: SMS isn't switched on yet, so here's your code: <strong>{sent.demo_code}</strong></div>
             )}
@@ -82,12 +81,12 @@ function SignIn({ onDone }: { onDone: () => void }) {
                 maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} required autoFocus />
             </label>
             <Problem error={verify.error} />
-            <button className="r-btn r-btn-book" disabled={verify.isPending || code.length !== 6}>{verify.isPending ? "Checking…" : "Sign in"}</button>
+            <button className="r-btn r-btn-main" disabled={verify.isPending || code.length !== 6}>{verify.isPending ? "Checking…" : "Sign in"}</button>
             <button type="button" className="r-link" onClick={() => setSent(null)}>Use a different number</button>
           </>
         )}
+        <p className="r-foot">Prefer to talk to customer service?<br />Call <a href="tel:+233532951284">+233 53 295 1284</a>,<br />every day 9am to 11pm.</p>
       </form>
-      <p className="r-foot">Prefer to talk to someone? Call <a href="tel:+233532951284">+233 53 295 1284</a>, every day 9am to 11pm.</p>
     </div>
   );
 }
